@@ -11,14 +11,17 @@ FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY apps/api ./apps/api
+RUN npx prisma generate --schema=./apps/api/prisma/schema.prisma
 RUN npm run build --workspace=@webhook-processor/api
 
 FROM base AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY package.json ./
 COPY apps/api/package.json ./apps/api/package.json
+COPY apps/api/prisma ./apps/api/prisma
 COPY --from=build /app/apps/api/dist ./apps/api/dist
 WORKDIR /app/apps/api
 EXPOSE 3001

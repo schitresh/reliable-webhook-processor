@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WebhookEventStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum ProcessingAttemptResult {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  INTERRUPTED
+}
+
+model WebhookEvent {
+  id             String             @id @default(uuid()) @db.Uuid
+  eventId        String             @unique
+  type           String
+  payload        Json
+  status         WebhookEventStatus @default(PENDING)
+  attemptCount   Int                @default(0)
+  budgetAttempts Int                @default(0)
+  nextAttemptAt  DateTime           @default(now())
+  lockedBy       String?
+  lockedAt       DateTime?
+  leaseExpiresAt DateTime?
+  lastError      String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  attempts ProcessingAttempt[]
+
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([status, leaseExpiresAt])
+}
+
+model ProcessedOrder {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderId     String
+  eventId     String   @unique
+  processedAt DateTime @default(now())
+}
+
+model ProcessingAttempt {
+  id            String                  @id @default(uuid()) @db.Uuid
+  eventId       String
+  attemptNumber Int
+  workerId      String
+  startedAt     DateTime
+  finishedAt    DateTime?
+  result        ProcessingAttemptResult
+  error         String?
+
+  event WebhookEvent @relation(fields: [eventId], references: [eventId])
+
+  @@index([eventId, attemptNumber])
+  @@index([eventId, startedAt])
+}
