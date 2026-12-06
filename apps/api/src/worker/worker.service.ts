@@ -37,18 +37,22 @@ export class WorkerService implements OnModuleInit, OnModuleDestroy {
   private async loop() {
     while (this.running) {
       try {
-        const claimed = await this.claimNextEvent();
-        if (!claimed) {
+        const processed = await this.processOnce();
+        if (!processed) {
           await sleep(appConfig.worker.pollIntervalMs);
-          continue;
         }
-
-        await this.processClaimedEvent(claimed);
       } catch (error) {
         this.logger.error({ message: 'worker loop error', workerId: this.workerId, error: String(error) });
         await sleep(appConfig.worker.pollIntervalMs);
       }
     }
+  }
+
+  async processOnce(): Promise<boolean> {
+    const claimed = await this.claimNextEvent();
+    if (!claimed) return false;
+    await this.processClaimedEvent(claimed);
+    return true;
   }
 
   private async claimNextEvent(): Promise<ClaimedEvent | null> {

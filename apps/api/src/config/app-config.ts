@@ -9,13 +9,27 @@ function readInt(name: string, fallback: number): number {
 }
 
 export const appConfig = {
-  port: readInt('API_PORT', 3001),
-  databaseUrl: process.env.DATABASE_URL ?? '',
+  get port() {
+    return readInt('API_PORT', 3001);
+  },
+  get databaseUrl() {
+    return process.env.DATABASE_URL ?? '';
+  },
   worker: {
-    maxAttempts: readInt('MAX_ATTEMPTS', 5),
-    leaseMs: readInt('LEASE_MS', 30000),
-    pollIntervalMs: readInt('POLL_INTERVAL_MS', 1000),
-    baseBackoffMs: readInt('BASE_BACKOFF_MS', 1000),
-    maxBackoffMs: readInt('MAX_BACKOFF_MS', 30000),
+    get maxAttempts() {
+      return readInt('MAX_ATTEMPTS', 5);
+    },
+    get leaseMs() {
+      return readInt('LEASE_MS', 30000);
+    },
+    get pollIntervalMs() {
+      return readInt('POLL_INTERVAL_MS', 1000);
+    },
+    get baseBackoffMs() {
+      return readInt('BASE_BACKOFF_MS', 1000);
+    },
+    get maxBackoffMs() {
+      return readInt('MAX_BACKOFF_MS', 30000);
+    },
   },
 };
