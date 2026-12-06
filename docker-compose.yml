@@ -29,6 +29,40 @@ services:
       postgres:
         condition: service_healthy
 
+  worker-1:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["node", "dist/worker.js"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/webhook_processor?schema=public
+      WORKER_ID: worker-1
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-5}
+      LEASE_MS: ${LEASE_MS:-30000}
+      POLL_INTERVAL_MS: ${POLL_INTERVAL_MS:-1000}
+      BASE_BACKOFF_MS: ${BASE_BACKOFF_MS:-1000}
+      MAX_BACKOFF_MS: ${MAX_BACKOFF_MS:-30000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker-2:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["node", "dist/worker.js"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/webhook_processor?schema=public
+      WORKER_ID: worker-2
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-5}
+      LEASE_MS: ${LEASE_MS:-30000}
+      POLL_INTERVAL_MS: ${POLL_INTERVAL_MS:-1000}
+      BASE_BACKOFF_MS: ${BASE_BACKOFF_MS:-1000}
+      MAX_BACKOFF_MS: ${MAX_BACKOFF_MS:-30000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   web:
     build:
       context: .
