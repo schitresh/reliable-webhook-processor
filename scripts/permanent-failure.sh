@@ -10,7 +10,7 @@ curl -s -X POST "$API/webhooks" -H 'Content-Type: application/json' \
 echo
 
 echo "Waiting for retries to exhaust..."
-sleep 15
+sleep 25
 
 ./scripts/db.sh "select \"eventId\", status, \"attemptCount\", \"budgetAttempts\", \"lastError\" from \"WebhookEvent\" where \"eventId\"='$ID';"
 ./scripts/db.sh "select \"attemptNumber\", \"workerId\", result, error from \"ProcessingAttempt\" where \"eventId\"='$ID' order by \"attemptNumber\";"

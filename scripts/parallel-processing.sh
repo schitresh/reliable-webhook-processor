@@ -16,6 +16,6 @@ sleep 2
 ./scripts/db.sh "select \"eventId\", \"workerId\", result, \"startedAt\" from \"ProcessingAttempt\" where \"eventId\" like '${PREFIX}%' order by \"startedAt\";"
 
 echo "Waiting for completion..."
-sleep 8
+sleep 15
 ./scripts/db.sh "select \"eventId\", status, \"attemptCount\" from \"WebhookEvent\" where \"eventId\" like '${PREFIX}%' order by \"eventId\";"
 ./scripts/db.sh "select \"eventId\", \"workerId\", result, \"startedAt\", \"finishedAt\" from \"ProcessingAttempt\" where \"eventId\" like '${PREFIX}%' order by \"startedAt\";"

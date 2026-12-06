@@ -24,7 +24,13 @@ fi
 echo "Killing $WORKER..."
 docker kill "reliable-webhook-processor-${WORKER}-1" || docker kill "${WORKER}" || true
 
-echo "Waiting for lease expiry + recovery..."
+echo "Waiting for lease expiry + reclaim..."
+sleep 35
+
+./scripts/db.sh "select \"eventId\", status, \"attemptCount\", \"lockedBy\" from \"WebhookEvent\" where \"eventId\"='$ID';"
+./scripts/db.sh "select \"attemptNumber\", \"workerId\", result, error from \"ProcessingAttempt\" where \"eventId\"='$ID' order by \"attemptNumber\";"
+
+echo "Waiting for reclaimed attempt to complete..."
 sleep 35
 
 ./scripts/db.sh "select \"eventId\", status, \"attemptCount\", \"lockedBy\" from \"WebhookEvent\" where \"eventId\"='$ID';"
