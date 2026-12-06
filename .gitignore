@@ -1,2 +1,17 @@
+# Dependencies / build
+node_modules/
+dist/
+.next/
+coverage/
+.prisma/
+
+# Env
+.env
+.env.local
+
+# Logs / OS
+*.log
 .DS_Store
-artifacts
+
+# Project docs
+artifacts/

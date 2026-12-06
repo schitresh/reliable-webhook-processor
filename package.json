@@ -1,0 +1,14 @@
+{
+  "name": "webhook-processor",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev --workspace=@webhook-processor/api",
+    "dev:web": "npm run dev --workspace=@webhook-processor/web",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}
